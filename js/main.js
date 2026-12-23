@@ -9,81 +9,40 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   const rootStyle = document.documentElement.style;
+  const gazeEngine = new window.CharacterGazeEngine(document.getElementById('character-gaze-canvas'), {
+    sheetSrc: 'assets/character-gaze-sheet.webp',
+    fallbackSrc: 'character.jpg',
+  });
   const heroParticles = new window.HeroParticleEngine(document.getElementById('hero-particles'));
   const zoomVisualizer = new window.ProjectVisualizer(document.getElementById('zoom-live-canvas'), flagship[0].id);
   const inspectorVisualizer = new window.ProjectVisualizer(document.getElementById('inspector-canvas'), flagship[0].id);
 
   /* =========================================================
-     1. REAL-TIME THREE.JS 3D HEAD & EYE TRACKING RIG
+     1. FULL-SCREEN GAZE & SCROLL TRACKING
      ========================================================= */
-  const backglow = document.getElementById('character-backglow');
-  const cursorTelemetry = document.getElementById('cursor-telemetry');
-  const hudTiltReadout = document.getElementById('hud-tilt-readout');
-  const qGlowX = gsap.quickTo(backglow, 'x', { duration: 0.85, ease: 'power2.out' });
-  const qGlowY = gsap.quickTo(backglow, 'y', { duration: 0.85, ease: 'power2.out' });
-
-  let character3D = null;
   let normX = 0;
   let normY = 0;
   let scrollBiasY = 0;
 
-  function init3DCharacter() {
-    if (character3D || !window.Character3DStage) return;
-    const canvas3d = document.getElementById('character-3d-canvas');
-    const fallbackImg = document.getElementById('character-fallback-img');
-    try {
-      character3D = new window.Character3DStage(canvas3d, {
-        onTelemetry: ({ yawDeg, pitchDeg }) => {
-          if (hudTiltReadout) {
-            hudTiltReadout.textContent = `${yawDeg.toFixed(1)}° / ${pitchDeg.toFixed(1)}°`;
-          }
-        },
-      });
-      character3D.setAccentColor(flagship[activeIndex].accent);
-    } catch (err) {
-      console.warn('WebGL unavailable, falling back to static portrait:', err);
-      canvas3d.classList.add('hidden');
-      fallbackImg.classList.remove('hidden');
-    }
-  }
-
-  if (window.Character3DStage) {
-    init3DCharacter();
-  } else {
-    window.addEventListener('character3d:ready', init3DCharacter, { once: true });
-  }
-
-  function syncPointerAndScroll() {
+  function syncGaze() {
     const combinedY = Math.max(-1, Math.min(1, normY + scrollBiasY));
-
-    // Opposing parallax for ambient circular backglow
-    qGlowX(-normX * 42);
-    qGlowY(-combinedY * 32);
-
+    gazeEngine.setPointer(normX, normY);
+    gazeEngine.setScrollBias(scrollBiasY);
     heroParticles.setMouse(normX, combinedY);
-
-    if (character3D) {
-      character3D.setPointer(normX, normY);
-      character3D.setScrollBias(scrollBiasY);
-    }
-
-    if (cursorTelemetry) {
-      cursorTelemetry.textContent = `X: ${normX.toFixed(2)} Y: ${combinedY.toFixed(2)}`;
-    }
   }
 
   window.addEventListener('pointermove', (e) => {
     normX = (e.clientX / window.innerWidth) * 2 - 1;
     normY = (e.clientY / window.innerHeight) * 2 - 1;
-    syncPointerAndScroll();
+    syncGaze();
   });
 
   window.addEventListener(
     'scroll',
     () => {
-      const maxHeroScroll = window.innerHeight * 0.9;
-      scrollBiasY = Math.min(window.scrollY / maxHeroScroll, 1) * 0.65;
-      syncPointerAndScroll();
+      const maxHeroScroll = window.innerHeight * 0.85;
+      scrollBiasY = Math.min(window.scrollY / maxHeroScroll, 1) * 0.8;
+      syncGaze();
     },
     { passive: true }
   );
@@ -94,10 +53,10 @@ document.addEventListener('DOMContentLoaded', () => {
   gsap.registerPlugin(ScrollTrigger);
 
   gsap.from('.hero-stagger > *', {
-    y: 26,
+    y: 22,
     opacity: 0,
     duration: 0.85,
-    stagger: 0.08,
+    stagger: 0.1,
     ease: 'power3.out',
   });
 
@@ -119,41 +78,20 @@ document.addEventListener('DOMContentLoaded', () => {
   );
 
   /* =========================================================
-     3. THEME / ACTIVE PROJECT SYNCHRONIZATION
+     3. MINIMALIST BOTTOM PROJECT DOCK & MOOD SYNC
      ========================================================= */
-  function createDockThumbnailSvg(p) {
-    if (p.id === 'nexus') {
-      return `<svg viewBox="0 0 64 42" class="w-full h-full"><rect width="64" height="42" fill="#050b12"/><circle cx="32" cy="21" r="10" fill="none" stroke="${p.accentBright}" stroke-width="1.5" opacity="0.7"/><circle cx="14" cy="12" r="2.5" fill="${p.accentBright}"/><circle cx="50" cy="14" r="2.5" fill="${p.accentBright}"/><circle cx="48" cy="31" r="2.5" fill="#fff"/><line x1="14" y1="12" x2="32" y2="21" stroke="${p.accent}" stroke-width="1"/><line x1="50" y1="14" x2="32" y2="21" stroke="${p.accent}" stroke-width="1"/><line x1="48" y1="31" x2="32" y2="21" stroke="${p.accent}" stroke-width="1"/></svg>`;
-    }
-    if (p.id === 'aether') {
-      return `<svg viewBox="0 0 64 42" class="w-full h-full"><rect width="64" height="42" fill="#090614"/><ellipse cx="32" cy="21" rx="22" ry="9" fill="none" stroke="${p.accentBright}" stroke-width="1.2" opacity="0.7"/><ellipse cx="32" cy="21" rx="14" ry="15" fill="none" stroke="${p.accent}" stroke-width="1" stroke-dasharray="3 3"/><rect x="29" y="18" width="6" height="6" fill="#fff"/></svg>`;
-    }
-    if (p.id === 'cyberv') {
-      return `<svg viewBox="0 0 64 42" class="w-full h-full"><rect width="64" height="42" fill="#120b04"/><circle cx="32" cy="21" r="14" fill="none" stroke="${p.accent}" stroke-width="1" opacity="0.5"/><rect x="16" y="10" width="16" height="12" fill="none" stroke="${p.accentBright}" stroke-width="1.4"/><rect x="35" y="20" width="14" height="11" fill="none" stroke="#fff" stroke-width="1.2"/></svg>`;
-    }
-    return `<svg viewBox="0 0 64 42" class="w-full h-full"><rect width="64" height="42" fill="#04110b"/><path d="M6 26 Q 16 10, 26 26 T 46 26 T 58 20" fill="none" stroke="${p.accentBright}" stroke-width="2"/><rect x="10" y="8" width="8" height="4" fill="${p.accent}" opacity="0.8"/><rect x="22" y="8" width="8" height="4" fill="${p.accent}" opacity="0.4"/><rect x="34" y="8" width="8" height="4" fill="${p.accentBright}"/></svg>`;
-  }
-
   function renderBottomDock() {
     const dock = document.getElementById('project-dock');
     dock.innerHTML = flagship
       .map(
         (p, idx) => `
       <button
-        class="dock-item ${idx === activeIndex ? 'is-active' : ''} text-left rounded-xl p-2.5 border border-white/8 bg-white/[0.02] flex items-center gap-3 group"
+        class="dock-item ${idx === activeIndex ? 'is-active' : ''} rounded-full px-4 py-2 border border-white/10 bg-black/50 backdrop-blur-md flex items-center gap-2.5 text-xs font-mono-tech text-slate-300 hover:text-white"
         data-index="${idx}"
         style="--item-accent: ${p.accentBright}; --item-glow: rgba(${p.accentRgb}, 0.55);"
       >
-        <div class="w-14 h-10 rounded-lg overflow-hidden border border-white/10 shrink-0">
-          ${createDockThumbnailSvg(p)}
-        </div>
-        <div class="min-w-0 flex-1">
-          <div class="flex items-center justify-between gap-1">
-            <span class="font-display font-bold text-sm text-white truncate">${p.name}</span>
-            <span class="font-mono-tech text-[10px] text-slate-400">${p.index}</span>
-          </div>
-          <div class="font-mono-tech text-[10px] text-slate-400 truncate mt-0.5">${p.tagline}</div>
-        </div>
+        <span class="w-2 h-2 rounded-full shrink-0" style="background: ${p.accentBright}; box-shadow: 0 0 10px ${p.accentBright};"></span>
+        <span class="font-medium tracking-wide">${p.name}</span>
       </button>
     `
       )
@@ -309,12 +247,8 @@ document.addEventListener('DOMContentLoaded', () => {
     rootStyle.setProperty('--accent-bright', project.accentBright);
     rootStyle.setProperty('--accent-rgb', project.accentRgb);
 
-    document.getElementById('nav-active-mood').textContent = project.moodLabel;
-    document.getElementById('hero-active-tag').textContent = `Featured Build // ${project.index}`;
-    document.getElementById('hero-project-summary').innerHTML = `Currently spotlighting <strong class="text-white">${project.name}</strong> — ${project.summary}`;
-    document.getElementById('hero-stat-focus').textContent = project.focusStat;
-    document.getElementById('character-mood-badge').textContent = `WEBGL // ${project.shortCode}`;
-    document.getElementById('hud-theme-name').textContent = project.themeName;
+    const moodEl = document.getElementById('nav-active-mood');
+    if (moodEl) moodEl.textContent = project.moodLabel;
 
     document.getElementById('zoom-window-title').textContent = project.windowTitle;
     document.getElementById('zoom-badge').textContent = `${project.category} // ${project.themeName}`;
@@ -322,9 +256,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('zoom-title').textContent = project.name;
     document.getElementById('zoom-desc').textContent = project.summary;
 
-    if (character3D) {
-      character3D.setAccentColor(project.accent);
-    }
+    gazeEngine.setAccentRgbString(project.accentRgb);
     heroParticles.setAccentRgb(project.accentRgb);
     zoomVisualizer.setProject(project.id, 0);
     inspectorVisualizer.setProject(project.id, 0);
