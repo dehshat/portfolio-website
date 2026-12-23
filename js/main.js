@@ -10,8 +10,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const rootStyle = document.documentElement.style;
   const gazeEngine = new window.CharacterGazeEngine(document.getElementById('character-gaze-canvas'), {
-    sheetSrc: 'assets/character-gaze-sheet.webp',
-    fallbackSrc: 'character.jpg',
+    headSrc: 'assets/character-head.png?v=3',
+    torsoSrc: 'assets/character-torso.png?v=3',
+    depthSrc: 'assets/character-head-depth.png?v=3',
+    specSrc: 'assets/character-head-spec.png?v=3',
+    fallbackSrc: 'character.jpg?v=3',
   });
   const heroParticles = new window.HeroParticleEngine(document.getElementById('hero-particles'));
   const zoomVisualizer = new window.ProjectVisualizer(document.getElementById('zoom-live-canvas'), flagship[0].id);
@@ -243,6 +246,7 @@ document.addEventListener('DOMContentLoaded', () => {
     activeSlide = 0;
     const project = flagship[idx];
 
+    // Update CSS custom properties for ambient backlighting & UI accents
     rootStyle.setProperty('--accent', project.accent);
     rootStyle.setProperty('--accent-bright', project.accentBright);
     rootStyle.setProperty('--accent-rgb', project.accentRgb);
@@ -250,17 +254,20 @@ document.addEventListener('DOMContentLoaded', () => {
     const moodEl = document.getElementById('nav-active-mood');
     if (moodEl) moodEl.textContent = project.moodLabel;
 
+    // Update Zoom stage texts
     document.getElementById('zoom-window-title').textContent = project.windowTitle;
     document.getElementById('zoom-badge').textContent = `${project.category} // ${project.themeName}`;
     document.getElementById('zoom-version').textContent = project.version;
     document.getElementById('zoom-title').textContent = project.name;
     document.getElementById('zoom-desc').textContent = project.summary;
 
+    // Update Full-Screen Character Rim Lighting, Visualizers & Particles
     gazeEngine.setAccentRgbString(project.accentRgb);
     heroParticles.setAccentRgb(project.accentRgb);
     zoomVisualizer.setProject(project.id, 0);
     inspectorVisualizer.setProject(project.id, 0);
 
+    // Sync Dock active state
     document.querySelectorAll('.dock-item').forEach((el, i) => {
       el.classList.toggle('is-active', i === idx);
     });
