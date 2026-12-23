@@ -14,98 +14,76 @@ document.addEventListener('DOMContentLoaded', () => {
   const inspectorVisualizer = new window.ProjectVisualizer(document.getElementById('inspector-canvas'), flagship[0].id);
 
   /* =========================================================
-     1. 3D CHARACTER MOUSE + SCROLL PARALLAX ENGINE (GSAP)
+     1. REAL-TIME THREE.JS 3D HEAD & EYE TRACKING RIG
      ========================================================= */
-  const card3d = document.getElementById('character-card-3d');
   const backglow = document.getElementById('character-backglow');
-  const orbitalRing = document.getElementById('character-orbital-ring');
-  const charImg = document.getElementById('character-img');
-  const lensFlare = document.getElementById('character-lens-flare');
   const cursorTelemetry = document.getElementById('cursor-telemetry');
   const hudTiltReadout = document.getElementById('hud-tilt-readout');
-
-  const qCardRotY = gsap.quickTo(card3d, 'rotationY', { duration: 0.55, ease: 'power3.out' });
-  const qCardRotX = gsap.quickTo(card3d, 'rotationX', { duration: 0.55, ease: 'power3.out' });
-  const qCardX = gsap.quickTo(card3d, 'x', { duration: 0.65, ease: 'power3.out' });
-  const qCardY = gsap.quickTo(card3d, 'y', { duration: 0.65, ease: 'power3.out' });
-
   const qGlowX = gsap.quickTo(backglow, 'x', { duration: 0.85, ease: 'power2.out' });
   const qGlowY = gsap.quickTo(backglow, 'y', { duration: 0.85, ease: 'power2.out' });
-  const qRingX = gsap.quickTo(orbitalRing, 'x', { duration: 0.75, ease: 'power2.out' });
-  const qRingY = gsap.quickTo(orbitalRing, 'y', { duration: 0.75, ease: 'power2.out' });
 
-  const qGazeX = gsap.quickTo(charImg, 'x', { duration: 0.45, ease: 'power2.out' });
-  const qGazeY = gsap.quickTo(charImg, 'y', { duration: 0.45, ease: 'power2.out' });
-
-  const qFlareX = gsap.quickTo(lensFlare, 'x', { duration: 0.5, ease: 'power2.out' });
-  const qFlareY = gsap.quickTo(lensFlare, 'y', { duration: 0.5, ease: 'power2.out' });
-
-  // Subtle idle breathing animation
-  gsap.to(charImg, {
-    scale: 1.032,
-    duration: 3.4,
-    repeat: -1,
-    yoyo: true,
-    ease: 'sine.inOut',
-  });
-
-  gsap.to(orbitalRing, {
-    rotation: 360,
-    duration: 38,
-    repeat: -1,
-    ease: 'none',
-  });
-
+  let character3D = null;
   let normX = 0;
   let normY = 0;
   let scrollBiasY = 0;
 
-  function updateCharacterPose() {
-    const combinedY = Math.max(-1, Math.min(1, normY + scrollBiasY));
-    const rotY = normX * 14;
-    const rotX = -combinedY * 11;
+  function init3DCharacter() {
+    if (character3D || !window.Character3DStage) return;
+    const canvas3d = document.getElementById('character-3d-canvas');
+    const fallbackImg = document.getElementById('character-fallback-img');
+    try {
+      character3D = new window.Character3DStage(canvas3d, {
+        onTelemetry: ({ yawDeg, pitchDeg }) => {
+          if (hudTiltReadout) {
+            hudTiltReadout.textContent = `${yawDeg.toFixed(1)}° / ${pitchDeg.toFixed(1)}°`;
+          }
+        },
+      });
+      character3D.setAccentColor(flagship[activeIndex].accent);
+    } catch (err) {
+      console.warn('WebGL unavailable, falling back to static portrait:', err);
+      canvas3d.classList.add('hidden');
+      fallbackImg.classList.remove('hidden');
+    }
+  }
 
-    qCardRotY(rotY);
-    qCardRotX(rotX);
-    qCardX(normX * 14);
-    qCardY(combinedY * 10);
+  if (window.Character3DStage) {
+    init3DCharacter();
+  } else {
+    window.addEventListener('character3d:ready', init3DCharacter, { once: true });
+  }
+
+  function syncPointerAndScroll() {
+    const combinedY = Math.max(-1, Math.min(1, normY + scrollBiasY));
 
     // Opposing parallax for ambient circular backglow
-    qGlowX(-normX * 36);
-    qGlowY(-combinedY * 28);
-    qRingX(-normX * 18);
-    qRingY(-combinedY * 14);
-
-    // Subtle gaze shift inside the portrait frame
-    qGazeX(normX * 12);
-    qGazeY(combinedY * 9);
-
-    // Specular lens flare glides across the portrait
-    qFlareX((normX + 0.6) * 180);
-    qFlareY((combinedY + 0.5) * 180);
+    qGlowX(-normX * 42);
+    qGlowY(-combinedY * 32);
 
     heroParticles.setMouse(normX, combinedY);
 
+    if (character3D) {
+      character3D.setPointer(normX, normY);
+      character3D.setScrollBias(scrollBiasY);
+    }
+
     if (cursorTelemetry) {
       cursorTelemetry.textContent = `X: ${normX.toFixed(2)} Y: ${combinedY.toFixed(2)}`;
-    }
-    if (hudTiltReadout) {
-      hudTiltReadout.textContent = `${rotY.toFixed(1)}° / ${rotX.toFixed(1)}°`;
     }
   }
 
   window.addEventListener('pointermove', (e) => {
     normX = (e.clientX / window.innerWidth) * 2 - 1;
     normY = (e.clientY / window.innerHeight) * 2 - 1;
-    updateCharacterPose();
+    syncPointerAndScroll();
   });
 
   window.addEventListener(
     'scroll',
     () => {
       const maxHeroScroll = window.innerHeight * 0.9;
-      scrollBiasY = Math.min(window.scrollY / maxHeroScroll, 1) * 0.55;
-      updateCharacterPose();
+      scrollBiasY = Math.min(window.scrollY / maxHeroScroll, 1) * 0.65;
+      syncPointerAndScroll();
     },
     { passive: true }
   );
@@ -327,32 +305,30 @@ document.addEventListener('DOMContentLoaded', () => {
     activeSlide = 0;
     const project = flagship[idx];
 
-    // Update CSS custom properties for ambient backlighting & UI accents
     rootStyle.setProperty('--accent', project.accent);
     rootStyle.setProperty('--accent-bright', project.accentBright);
     rootStyle.setProperty('--accent-rgb', project.accentRgb);
 
-    // Update Hero texts & HUD
     document.getElementById('nav-active-mood').textContent = project.moodLabel;
     document.getElementById('hero-active-tag').textContent = `Featured Build // ${project.index}`;
     document.getElementById('hero-project-summary').innerHTML = `Currently spotlighting <strong class="text-white">${project.name}</strong> — ${project.summary}`;
     document.getElementById('hero-stat-focus').textContent = project.focusStat;
-    document.getElementById('character-mood-badge').textContent = project.shortCode;
+    document.getElementById('character-mood-badge').textContent = `WEBGL // ${project.shortCode}`;
     document.getElementById('hud-theme-name').textContent = project.themeName;
 
-    // Update Zoom stage texts
     document.getElementById('zoom-window-title').textContent = project.windowTitle;
     document.getElementById('zoom-badge').textContent = `${project.category} // ${project.themeName}`;
     document.getElementById('zoom-version').textContent = project.version;
     document.getElementById('zoom-title').textContent = project.name;
     document.getElementById('zoom-desc').textContent = project.summary;
 
-    // Update Visualizers & Particles
+    if (character3D) {
+      character3D.setAccentColor(project.accent);
+    }
     heroParticles.setAccentRgb(project.accentRgb);
     zoomVisualizer.setProject(project.id, 0);
     inspectorVisualizer.setProject(project.id, 0);
 
-    // Sync Dock active state
     document.querySelectorAll('.dock-item').forEach((el, i) => {
       el.classList.toggle('is-active', i === idx);
     });
