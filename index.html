@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DEHSHAT // Interactive Developer Portfolio</title>
-  <meta name="description" content="Cinematic interactive developer portfolio featuring a real-time Three.js 3D head & eye tracking character rig, scroll-driven zoom transitions, and live Canvas visualizers." />
+  <meta name="description" content="Minimalist cinematic developer portfolio featuring a full-screen interactive multi-angle gaze-tracking character, scroll-driven zoom transitions, and live Canvas visualizers." />
 
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -26,15 +26,6 @@
     };
   </script>
 
-  <!-- Three.js Import Map (Zero-Build ES Module CDN) -->
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "https://unpkg.com/three@0.162.0/build/three.module.js"
-      }
-    }
-  </script>
-
   <!-- GSAP & ScrollTrigger -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
@@ -47,51 +38,41 @@
 <body class="bg-obsidian text-slate-100 selection:bg-cyan-500/30 selection:text-white">
 
   <!-- Ambient Background Layers -->
-  <div class="fixed inset-0 -z-20 bg-cinema-grid pointer-events-none"></div>
+  <div class="fixed inset-0 -z-20 bg-cinema-grid pointer-events-none opacity-60"></div>
   <div id="ambient-bg-wash" class="fixed inset-0 -z-10 ambient-bg-wash pointer-events-none"></div>
 
-  <!-- Top Floating Navigation -->
-  <header class="fixed top-0 inset-x-0 z-50 px-4 sm:px-8 pt-4">
-    <nav class="max-w-7xl mx-auto glass-panel rounded-2xl px-4 sm:px-6 py-3 flex items-center justify-between">
+  <!-- Minimalist Frameless Top Navigation -->
+  <header class="fixed top-0 inset-x-0 z-50 px-6 sm:px-10 py-5">
+    <nav class="max-w-7xl mx-auto flex items-center justify-between">
       <!-- Brand Logo -->
-      <a href="#hero" class="flex items-center gap-3 group">
-        <div class="w-9 h-9 rounded-xl bg-white/5 border border-white/15 flex items-center justify-center relative overflow-hidden">
-          <div class="absolute inset-0 bg-accent opacity-20 group-hover:opacity-35 transition-opacity"></div>
-          <span class="font-display font-extrabold text-sm tracking-tight text-white relative">DS</span>
-        </div>
-        <div class="flex flex-col leading-none">
-          <span class="font-display font-extrabold tracking-[0.18em] text-sm text-white">DEHSHAT</span>
-          <span class="font-mono-tech text-[10px] text-slate-400 tracking-widest uppercase mt-0.5">Interactive Studio</span>
-        </div>
+      <a href="#hero" class="flex items-center gap-2.5 group">
+        <span class="font-display font-extrabold tracking-[0.22em] text-sm sm:text-base text-white">DEHSHAT</span>
+        <span class="w-1.5 h-1.5 rounded-full bg-accent pulse-dot"></span>
       </a>
 
-      <!-- Desktop Links -->
-      <div class="hidden md:flex items-center gap-1.5">
-        <a href="#work" class="px-4 py-2 rounded-xl text-sm text-slate-300 hover:text-white hover:bg-white/5 transition-colors">The Work</a>
-        <a href="#lab" class="px-4 py-2 rounded-xl text-sm text-slate-300 hover:text-white hover:bg-white/5 transition-colors">Lab</a>
-        <a href="#about" class="px-4 py-2 rounded-xl text-sm text-slate-300 hover:text-white hover:bg-white/5 transition-colors">About</a>
-        <a href="#contact" class="px-4 py-2 rounded-xl text-sm text-slate-300 hover:text-white hover:bg-white/5 transition-colors">Contact</a>
+      <!-- Minimal Desktop Links -->
+      <div class="hidden md:flex items-center gap-7 text-xs font-mono-tech uppercase tracking-[0.18em] text-slate-400">
+        <a href="#work" class="hover:text-white transition-colors">The Work</a>
+        <a href="#lab" class="hover:text-white transition-colors">Lab</a>
+        <a href="#about" class="hover:text-white transition-colors">About</a>
+        <a href="#contact" class="hover:text-white transition-colors">Contact</a>
       </div>
 
-      <!-- Status + GitHub Action -->
+      <!-- Minimal Action -->
       <div class="flex items-center gap-3">
-        <div class="hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-full glow-pill text-xs font-mono-tech">
-          <span class="w-2 h-2 rounded-full bg-accent pulse-dot"></span>
-          <span id="nav-active-mood">NEXUS AI // CYAN</span>
-        </div>
         <a href="https://github.com/dehshat/portfolio-website" target="_blank" rel="noopener noreferrer"
-           class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-medium text-white transition-all">
-          <i data-lucide="github" class="w-4 h-4"></i>
+           class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-xs font-mono-tech text-slate-200 transition-all backdrop-blur-md">
+          <i data-lucide="github" class="w-3.5 h-3.5"></i>
           <span class="hidden sm:inline">GitHub</span>
         </a>
-        <button id="mobile-menu-btn" aria-label="Toggle Menu" class="md:hidden p-2 rounded-xl bg-white/5 border border-white/10 text-slate-200">
+        <button id="mobile-menu-btn" aria-label="Toggle Menu" class="md:hidden p-2 rounded-full bg-white/5 border border-white/10 text-slate-200">
           <i data-lucide="menu" class="w-5 h-5"></i>
         </button>
       </div>
     </nav>
 
     <!-- Mobile Nav Drawer -->
-    <div id="mobile-menu" class="hidden md:hidden max-w-7xl mx-auto mt-2 glass-panel rounded-2xl p-4 flex flex-col gap-2">
+    <div id="mobile-menu" class="hidden md:hidden max-w-7xl mx-auto mt-3 glass-panel rounded-2xl p-4 flex flex-col gap-2">
       <a href="#work" class="mobile-nav-link px-4 py-2.5 rounded-xl text-sm text-slate-200 hover:bg-white/5">The Work</a>
       <a href="#lab" class="mobile-nav-link px-4 py-2.5 rounded-xl text-sm text-slate-200 hover:bg-white/5">Lab</a>
       <a href="#about" class="mobile-nav-link px-4 py-2.5 rounded-xl text-sm text-slate-200 hover:bg-white/5">About</a>
@@ -100,125 +81,41 @@
   </header>
 
   <!-- =========================================================
-       HERO SECTION (ARC + MAINFRAME A.R.I.A. 3D RIG LAYOUT)
+       MINIMALIST FULL-SCREEN HERO (UNCONSTRAINED CHARACTER)
        ========================================================= -->
-  <section id="hero" class="relative min-h-screen flex flex-col justify-between pt-28 pb-6 px-4 sm:px-8 overflow-hidden">
-    <div class="max-w-7xl w-full mx-auto flex-1 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-6 items-center my-auto py-4">
+  <section id="hero" class="relative w-full h-screen min-h-[640px] overflow-hidden flex flex-col justify-end">
 
-      <!-- Left Column: Bold Editorial Typography & Telemetry -->
-      <div class="lg:col-span-6 flex flex-col justify-center z-10 hero-stagger">
-        <div class="inline-flex items-center gap-2.5 self-start px-3.5 py-1.5 rounded-full glow-pill text-xs font-mono-tech tracking-wider uppercase mb-6">
-          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-          <span id="hero-active-tag">Featured Build // 01</span>
-        </div>
+    <!-- Full-Bleed Unconstrained Character Gaze Canvas (Spans full screen from bottom) -->
+    <canvas id="character-gaze-canvas" class="absolute inset-0 w-full h-full block z-10 pointer-events-none"></canvas>
 
-        <h1 class="font-display font-extrabold text-5xl sm:text-6xl xl:text-[5.25rem] leading-[0.95] tracking-tight text-white">
-          Your turn.
-          <span class="block mt-3 text-transparent bg-clip-text bg-gradient-to-r from-white via-slate-200 to-slate-500 text-3xl sm:text-4xl xl:text-5xl font-semibold tracking-tight">
-            Scroll to explore <span class="text-accent inline-block animate-bounce">↓</span>
-          </span>
-        </h1>
+    <!-- Subtle Floating Ambient Particles -->
+    <canvas id="hero-particles" class="absolute inset-0 w-full h-full block z-20 pointer-events-none opacity-65"></canvas>
 
-        <p id="hero-project-summary" class="mt-6 text-slate-300 text-base sm:text-lg max-w-xl leading-relaxed">
-          Currently spotlighting <strong class="text-white">Nexus AI</strong> — an intelligent autonomous agent architecture engineered for multi-step reasoning, tool orchestration, and sub-second execution.
-        </p>
+    <!-- Minimalist Overlay Layer (No Clutter Before Scrolling) -->
+    <div class="relative z-30 w-full max-w-7xl mx-auto px-6 sm:px-10 pb-7 sm:pb-9 flex flex-col gap-6 pointer-events-none">
 
-        <!-- Dynamic Stats & Quick Actions -->
-        <div class="mt-8 flex flex-wrap items-center gap-4">
-          <a href="#zoom-showcase" class="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl bg-accent text-slate-950 font-semibold text-sm shadow-lg hover:brightness-110 transition-all">
-            <span>Inspect Active Build</span>
-            <i data-lucide="arrow-down-right" class="w-4 h-4"></i>
-          </a>
-          <a href="#lab" class="inline-flex items-center gap-2.5 px-5 py-3.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/12 text-white font-medium text-sm transition-all">
-            <i data-lucide="cpu" class="w-4 h-4 text-accent"></i>
-            <span>Open Project Lab</span>
+      <!-- Minimal Headline Anchored Cleanly on the Left -->
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 hero-stagger">
+        <div>
+          <h1 class="font-display font-extrabold text-4xl sm:text-6xl lg:text-7xl leading-[0.95] tracking-tight text-white drop-shadow-[0_10px_30px_rgba(0,0,0,0.85)]">
+            Your turn.
+          </h1>
+          <a href="#zoom-showcase" class="pointer-events-auto inline-flex items-center gap-2 mt-3 font-mono-tech text-xs sm:text-sm tracking-[0.2em] uppercase text-slate-300 hover:text-white transition-colors">
+            <span>Scroll to explore</span>
+            <span class="text-accent animate-bounce">↓</span>
           </a>
         </div>
 
-        <!-- Live Engineering Telemetry Row -->
-        <div class="mt-10 grid grid-cols-3 gap-4 max-w-lg pt-6 border-t border-white/10">
-          <div>
-            <div class="font-mono-tech text-[11px] uppercase tracking-widest text-slate-400">Systems Shipped</div>
-            <div class="font-display font-bold text-2xl text-white mt-1">18<span class="text-accent">+</span></div>
-          </div>
-          <div>
-            <div class="font-mono-tech text-[11px] uppercase tracking-widest text-slate-400">Active Focus</div>
-            <div id="hero-stat-focus" class="font-display font-bold text-lg sm:text-xl text-white mt-1.5 truncate">Autonomous AI</div>
-          </div>
-          <div>
-            <div class="font-mono-tech text-[11px] uppercase tracking-widest text-slate-400">Cursor Vector</div>
-            <div id="cursor-telemetry" class="font-mono-tech text-sm text-accent mt-2">X: 0.00 Y: 0.00</div>
-          </div>
+        <!-- Subtle Active Mood Label (Right side) -->
+        <div class="hidden sm:flex items-center gap-2.5 text-xs font-mono-tech uppercase tracking-[0.2em] text-slate-400">
+          <span class="w-1.5 h-1.5 rounded-full bg-accent pulse-dot"></span>
+          <span id="nav-active-mood">NEXUS AI // CYAN</span>
         </div>
       </div>
 
-      <!-- Right Column: Real-Time Three.js 3D Rigged Character Bust -->
-      <div class="lg:col-span-6 flex items-center justify-center relative z-10">
-        <div id="character-stage" class="character-stage relative w-full max-w-[490px] aspect-[4/4.3] flex items-center justify-center">
-
-          <!-- Layer 1: Opposing Circular Ambient Backglow -->
-          <div id="character-backglow" class="character-backglow"></div>
-
-          <!-- Layer 2: Floating Digital Particles Canvas -->
-          <canvas id="hero-particles" class="absolute inset-[-8%] w-[116%] h-[116%] pointer-events-none z-10"></canvas>
-
-          <!-- Layer 3: Real-Time Three.js 3D WebGL Character Canvas -->
-          <div class="relative w-full h-full z-20 flex items-center justify-center">
-            <canvas
-              id="character-3d-canvas"
-              class="w-full h-full block cursor-pointer"
-              title="Move cursor to track gaze • Click to interact"
-            ></canvas>
-
-            <!-- Graceful WebGL Fallback Image (hidden when WebGL initializes) -->
-            <img
-              id="character-fallback-img"
-              src="character.jpg"
-              alt="DEHSHAT Character Portrait"
-              class="hidden w-[82%] h-[82%] object-cover rounded-3xl border border-white/15 shadow-2xl"
-            />
-          </div>
-
-          <!-- Floating 3D HUD Chip (Top Right: Head Yaw/Pitch) -->
-          <div class="hidden sm:flex absolute top-4 right-2 z-30 glass-panel rounded-xl px-3.5 py-2 items-center gap-2.5 border-accent pointer-events-none">
-            <i data-lucide="scan-eye" class="w-4 h-4 text-accent"></i>
-            <div class="leading-tight">
-              <div class="font-mono-tech text-[9px] text-slate-400 uppercase tracking-widest">3D Head / Eye Rig</div>
-              <div id="hud-tilt-readout" class="font-mono-tech text-xs text-white">0.0° / 0.0°</div>
-            </div>
-          </div>
-
-          <!-- Floating 3D HUD Chip (Bottom Left: Active Theme) -->
-          <div class="hidden sm:flex absolute bottom-6 left-2 z-30 glass-panel rounded-xl px-3.5 py-2 items-center gap-2.5 pointer-events-none">
-            <div class="w-2.5 h-2.5 rounded-full bg-accent pulse-dot"></div>
-            <div class="leading-tight">
-              <div class="font-mono-tech text-[9px] text-slate-400 uppercase tracking-widest">Studio Rim Light</div>
-              <div id="hud-theme-name" class="font-mono-tech text-xs text-white">Cyan Neon</div>
-            </div>
-          </div>
-
-          <!-- Bottom Live Gaze Pill -->
-          <div class="absolute bottom-4 right-4 z-30 flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/60 backdrop-blur-md border border-white/10 pointer-events-none">
-            <span class="w-1.5 h-1.5 rounded-full bg-accent pulse-dot"></span>
-            <span id="character-mood-badge" class="font-mono-tech text-[10px] text-slate-200 uppercase tracking-widest">WEBGL // NEXUS.AI</span>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Bottom Interactive Project Dock -->
-    <div class="max-w-7xl w-full mx-auto z-20 mt-4">
-      <div class="glass-panel rounded-2xl p-2.5 sm:p-3">
-        <div class="flex items-center justify-between px-2 pb-2 mb-2 border-b border-white/5">
-          <span class="font-mono-tech text-[11px] uppercase tracking-[0.2em] text-slate-400 flex items-center gap-2">
-            <i data-lucide="layers" class="w-3.5 h-3.5 text-accent"></i>
-            Hover or select a project to shift studio lighting &amp; mood
-          </span>
-          <span class="hidden sm:inline font-mono-tech text-[11px] text-slate-500">01 — 04 // FLAGSHIP DOCK</span>
-        </div>
-        <div id="project-dock" class="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
-          <!-- Populated dynamically by JS -->
-        </div>
+      <!-- Ultra-Minimal Floating Bottom Project Dock -->
+      <div id="project-dock" class="pointer-events-auto flex flex-wrap items-center justify-center sm:justify-start gap-2">
+        <!-- Populated dynamically by JS -->
       </div>
     </div>
   </section>
@@ -226,7 +123,7 @@
   <!-- =========================================================
        SCROLL-DRIVEN ZOOM TRANSITION SECTION
        ========================================================= -->
-  <section id="zoom-showcase" class="relative py-16 sm:py-24 px-4 sm:px-8">
+  <section id="zoom-showcase" class="relative py-20 sm:py-28 px-4 sm:px-8">
     <div class="max-w-7xl mx-auto">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
         <div>
@@ -450,7 +347,7 @@
           </div>
           <div class="p-3.5 rounded-2xl bg-white/5 border border-white/8">
             <div class="font-mono-tech text-[10px] text-slate-400 uppercase">Frontend</div>
-            <div class="text-sm font-semibold text-white mt-1">Three.js &amp; GSAP</div>
+            <div class="text-sm font-semibold text-white mt-1">WebGL &amp; GSAP</div>
           </div>
         </div>
       </div>
@@ -500,9 +397,9 @@
   </footer>
 
   <!-- App Scripts -->
-  <script type="module" src="js/character3d.js"></script>
   <script src="js/projects.js" defer></script>
   <script src="js/visualizers.js" defer></script>
+  <script src="js/character3d.js" defer></script>
   <script src="js/main.js" defer></script>
 </body>
 </html>
