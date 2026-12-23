@@ -1,84 +1,4 @@
-/* =========================================================
-   LIVE CANVAS VISUALIZERS & HERO DIGITAL PARTICLE ENGINE
-   ========================================================= */
-
-class HeroParticleEngine {
-  constructor(canvas) {
-    this.canvas = canvas;
-    this.ctx = canvas.getContext('2d');
-    this.particles = [];
-    this.accentRgb = '6, 182, 212';
-    this.mouseX = 0;
-    this.mouseY = 0;
-    this.count = 34;
-
-    this.resize();
-    this.initParticles();
-    window.addEventListener('resize', () => this.resize());
-    this.animate();
-  }
-
-  setAccentRgb(rgb) {
-    this.accentRgb = rgb;
-  }
-
-  setMouse(nx, ny) {
-    this.mouseX = nx;
-    this.mouseY = ny;
-  }
-
-  resize() {
-    const rect = this.canvas.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    this.w = rect.width || 480;
-    this.h = rect.height || 520;
-    this.canvas.width = this.w * dpr;
-    this.canvas.height = this.h * dpr;
-    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  }
-
-  initParticles() {
-    this.particles = [];
-    for (let i = 0; i < this.count; i++) {
-      this.particles.push({
-        x: Math.random() * this.w,
-        y: Math.random() * this.h,
-        vx: (Math.random() - 0.5) * 0.45,
-        vy: -0.2 - Math.random() * 0.45,
-        r: 1.2 + Math.random() * 2.2,
-        alpha: 0.25 + Math.random() * 0.6,
-        phase: Math.random() * Math.PI * 2,
-      });
-    }
-  }
-
-  animate() {
-    const { ctx, w, h } = this;
-    ctx.clearRect(0, 0, w, h);
-
-    for (const p of this.particles) {
-      p.phase += 0.03;
-      p.x += p.vx + this.mouseX * 0.35;
-      p.y += p.vy + this.mouseY * 0.25;
-
-      if (p.y < -10) p.y = h + 10;
-      if (p.y > h + 10) p.y = -10;
-      if (p.x < -10) p.x = w + 10;
-      if (p.x > w + 10) p.x = -10;
-
-      const pulse = 0.65 + 0.35 * Math.sin(p.phase);
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(${this.accentRgb}, ${p.alpha * pulse})`;
-      ctx.shadowColor = `rgba(${this.accentRgb}, 0.85)`;
-      ctx.shadowBlur = 10;
-      ctx.fill();
-    }
-    ctx.shadowBlur = 0;
-
-    requestAnimationFrame(() => this.animate());
-  }
-}
+/* Small live diagrams, one per project. */
 
 class ProjectVisualizer {
   constructor(canvas, initialProjectId = 'nexus') {
@@ -92,8 +12,14 @@ class ProjectVisualizer {
 
     this.resize();
     this.seedNodes();
-    window.addEventListener('resize', () => this.resize());
-    this.loop();
+    new ResizeObserver(() => this.resize()).observe(canvas);
+    this.still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.visible = false;
+    new IntersectionObserver(([e]) => {
+      const was = this.visible;
+      this.visible = e.isIntersecting;
+      if (this.visible && !was) { this.last = performance.now(); requestAnimationFrame((t) => this.loop(t)); }
+    }).observe(canvas);
   }
 
   setProject(projectId, slideIndex = 0) {
@@ -125,34 +51,15 @@ class ProjectVisualizer {
     }));
   }
 
-  drawGrid(rgb, step = 42) {
-    const { ctx, w, h } = this;
-    ctx.strokeStyle = `rgba(${rgb}, 0.07)`;
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    for (let x = 0; x < w; x += step) {
-      ctx.moveTo(x, 0);
-      ctx.lineTo(x, h);
-    }
-    for (let y = 0; y < h; y += step) {
-      ctx.moveTo(0, y);
-      ctx.lineTo(w, y);
-    }
-    ctx.stroke();
-  }
-
   renderNexus() {
     const { ctx, w, h, time } = this;
-    const rgb = '6, 182, 212';
-    this.drawGrid(rgb, 44);
-
     const cx = w * 0.52;
     const cy = h * 0.46;
     const minDim = Math.min(w, h);
 
     // Central glow
     const grad = ctx.createRadialGradient(cx, cy, 8, cx, cy, minDim * 0.45);
-    grad.addColorStop(0, `rgba(34, 211, 238, ${0.26 + this.pulseBoost * 0.12})`);
+    grad.addColorStop(0, `rgba(34, 211, 238, ${0.05 + this.pulseBoost * 0.14})`);
     grad.addColorStop(1, 'rgba(6, 182, 212, 0)');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, w, h);
@@ -191,11 +98,8 @@ class ProjectVisualizer {
       ctx.beginPath();
       ctx.arc(p.x, p.y, p.size + (idx % 3 === 0 ? Math.sin(time * 0.08) * 1.2 : 0), 0, Math.PI * 2);
       ctx.fillStyle = idx % 4 === 0 ? '#ffffff' : '#22d3ee';
-      ctx.shadowColor = '#22d3ee';
-      ctx.shadowBlur = 14;
       ctx.fill();
     });
-    ctx.shadowBlur = 0;
 
     // Core agent ring
     ctx.beginPath();
@@ -207,16 +111,13 @@ class ProjectVisualizer {
 
   renderAether() {
     const { ctx, w, h, time } = this;
-    const rgb = '139, 92, 246';
-    this.drawGrid(rgb, 48);
-
     const cx = w * 0.5;
     const cy = h * 0.47;
     const minDim = Math.min(w, h);
 
     // Violet ambient core
     const grad = ctx.createRadialGradient(cx, cy, 10, cx, cy, minDim * 0.48);
-    grad.addColorStop(0, `rgba(168, 85, 247, ${0.28 + this.pulseBoost * 0.14})`);
+    grad.addColorStop(0, `rgba(168, 85, 247, ${0.05 + this.pulseBoost * 0.14})`);
     grad.addColorStop(1, 'rgba(139, 92, 246, 0)');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, w, h);
@@ -254,11 +155,8 @@ class ProjectVisualizer {
       ctx.stroke();
 
       ctx.fillStyle = i % 3 === 0 ? '#f5d0fe' : '#a855f7';
-      ctx.shadowColor = '#a855f7';
-      ctx.shadowBlur = 14;
       ctx.fillRect(sx - 4, sy - 4, 8, 8);
     }
-    ctx.shadowBlur = 0;
 
     // Animated packet traveling between shards
     const activeIdx = Math.floor(time * 0.05) % shardCount;
@@ -274,9 +172,6 @@ class ProjectVisualizer {
 
   renderCyberV() {
     const { ctx, w, h, time } = this;
-    const rgb = '245, 158, 11';
-    this.drawGrid(rgb, 36);
-
     const cx = w * 0.5;
     const cy = h * 0.48;
     const maxR = Math.min(w, h) * 0.38;
@@ -325,16 +220,13 @@ class ProjectVisualizer {
       ctx.fillStyle = 'rgba(245, 158, 11, 0.16)';
       ctx.fillRect(tx, ty - 18, t.bw, 18);
       ctx.fillStyle = '#fef3c7';
-      ctx.font = '10px "JetBrains Mono", monospace';
+      ctx.font = '11px Geist, sans-serif';
       ctx.fillText(`${t.id} ${t.conf}`, tx + 5, ty - 6);
     });
   }
 
   renderSynthOS() {
     const { ctx, w, h, time } = this;
-    const rgb = '16, 185, 129';
-    this.drawGrid(rgb, 40);
-
     // Modular memory blocks grid
     const cols = 10;
     const rows = 4;
@@ -372,18 +264,17 @@ class ProjectVisualizer {
     }
     ctx.strokeStyle = '#34d399';
     ctx.lineWidth = 2.4;
-    ctx.shadowColor = '#10b981';
-    ctx.shadowBlur = 14;
     ctx.stroke();
-    ctx.shadowBlur = 0;
   }
 
-  loop() {
-    this.time += 1;
-    this.pulseBoost *= 0.94;
+  loop(now) {
+    const step = Math.min(4, Math.max(0, (now - this.last) / 16.67));
+    this.last = now;
+    this.time += this.still ? 0 : step;
+    this.pulseBoost *= 0.94 ** step;
 
     const { ctx, w, h } = this;
-    ctx.fillStyle = '#04060b';
+    ctx.fillStyle = '#0a0a0c';
     ctx.fillRect(0, 0, w, h);
 
     if (this.projectId === 'nexus') this.renderNexus();
@@ -391,9 +282,8 @@ class ProjectVisualizer {
     else if (this.projectId === 'cyberv') this.renderCyberV();
     else this.renderSynthOS();
 
-    requestAnimationFrame(() => this.loop());
+    if (this.visible) requestAnimationFrame((t) => this.loop(t));
   }
 }
 
-window.HeroParticleEngine = HeroParticleEngine;
 window.ProjectVisualizer = ProjectVisualizer;

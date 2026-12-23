@@ -1,17 +1,38 @@
-# DEHSHAT // Interactive Developer Portfolio
+# Dehshat
 
-An ARC-inspired, dark cinematic developer portfolio featuring real-time GSAP physics-based 3D mouse-tracking parallax, scroll-driven zoom transitions, dynamic ambient backlighting, live Canvas project visualizers, and a filterable glassmorphic project grid.
+Minimalist developer portfolio with a real-time 3D character that follows the visitor's cursor.
 
-## Features
-- **Hero Stage & 3D Character Parallax**: Layered `character.jpg` container with opposing backglow parallax, smooth 3D perspective tilt, gaze-shift tracking, idle breathing motion, floating digital particles, and dynamic lens flare.
-- **Interactive Bottom Project Dock**: Switch between **Nexus AI** (Cyan), **Aether Cloud** (Violet), **Cyber-V** (Amber), and **SynthOS** (Emerald) to dynamically shift the entire page's ambient mood, backlighting, and active demo.
-- **Scroll-Driven Zoom Transition**: GSAP `ScrollTrigger` pins and scales the active project into an immersive fullscreen live preview.
-- **Interactive Project Inspector**: Explore Tech Stack, Architecture diagrams, Live Demo controls, and Code views inside a high-tech UI carousel.
-- **Filterable Project Grid**: Glassmorphic cards filterable by `All`, `AI`, `Full-Stack`, `Web3`, and `Systems`.
-- **Zero-Config GitHub Pages & Vercel Ready**: Includes `.github/workflows/deploy.yml` for automatic deployment on every push to `main`.
+No build step and no CDN dependencies: every script, font and asset is served from this repository.
 
-## Local Preview
-Open `index.html` directly in a browser or run any static server:
+## Structure
+
+| Path | What it does |
+| --- | --- |
+| `index.html`, `css/styles.css` | Page and styling |
+| `js/main.js` | Intro, project browser, archive filters, menu, and where the character looks |
+| `js/character.js` | 3D character: strand hair, skin shading, studio lighting, spring-driven head and neck |
+| `js/projects.js` | All project content. Edit this to change projects |
+| `js/visualizers.js` | The live diagram for each project |
+| `assets/character.bin` | Character geometry and hair guides (gzip) |
+| `assets/poster.webp` | Still shown when WebGL is unavailable |
+
+## Run locally
+
+ES modules need a server, so opening the file directly will not work:
+
 ```bash
 npx serve .
 ```
+
+## Tuning the character
+
+In `js/main.js`, `layoutFor()` sets where he sits and how large he is, and `HERO_ACCENT` sets the rim light colour.
+In `js/character.js`, the `Spring` values in the constructor control how quickly he turns and settles.
+
+## Deploy
+
+Pushing to `main` publishes to GitHub Pages through `.github/workflows/deploy.yml`.
+
+## Credits
+
+[Three.js](https://threejs.org) (MIT), [Geist](https://vercel.com/font) (OFL). The head is sculpted from the [MakeHuman](http://www.makehumancommunity.org) base mesh (CC0).
