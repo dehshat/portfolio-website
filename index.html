@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DEHSHAT // Interactive Developer Portfolio</title>
-  <meta name="description" content="Cinematic interactive developer portfolio showcasing AI systems, distributed cloud architecture, real-time vision analytics, and modular web kernels." />
+  <meta name="description" content="Cinematic interactive developer portfolio featuring a real-time Three.js 3D head & eye tracking character rig, scroll-driven zoom transitions, and live Canvas visualizers." />
 
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -24,6 +24,15 @@
         },
       },
     };
+  </script>
+
+  <!-- Three.js Import Map (Zero-Build ES Module CDN) -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.162.0/build/three.module.js"
+      }
+    }
   </script>
 
   <!-- GSAP & ScrollTrigger -->
@@ -91,7 +100,7 @@
   </header>
 
   <!-- =========================================================
-       HERO SECTION (ARC-INSPIRED CINEMATIC LAYOUT)
+       HERO SECTION (ARC + MAINFRAME A.R.I.A. 3D RIG LAYOUT)
        ========================================================= -->
   <section id="hero" class="relative min-h-screen flex flex-col justify-between pt-28 pb-6 px-4 sm:px-8 overflow-hidden">
     <div class="max-w-7xl w-full mx-auto flex-1 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-6 items-center my-auto py-4">
@@ -143,64 +152,55 @@
         </div>
       </div>
 
-      <!-- Right Column: Layered 3D Interactive Character Portrait -->
+      <!-- Right Column: Real-Time Three.js 3D Rigged Character Bust -->
       <div class="lg:col-span-6 flex items-center justify-center relative z-10">
-        <div id="character-stage" class="character-stage relative w-full max-w-[440px] aspect-[4/4.6] flex items-center justify-center">
+        <div id="character-stage" class="character-stage relative w-full max-w-[490px] aspect-[4/4.3] flex items-center justify-center">
 
           <!-- Layer 1: Opposing Circular Ambient Backglow -->
           <div id="character-backglow" class="character-backglow"></div>
 
-          <!-- Layer 2: Subtle Orbital Tech Ring -->
-          <div id="character-orbital-ring" class="character-orbital-ring"></div>
+          <!-- Layer 2: Floating Digital Particles Canvas -->
+          <canvas id="hero-particles" class="absolute inset-[-8%] w-[116%] h-[116%] pointer-events-none z-10"></canvas>
 
-          <!-- Layer 3: Floating Digital Particles Canvas -->
-          <canvas id="hero-particles" class="absolute inset-[-12%] w-[124%] h-[124%] pointer-events-none z-20"></canvas>
+          <!-- Layer 3: Real-Time Three.js 3D WebGL Character Canvas -->
+          <div class="relative w-full h-full z-20 flex items-center justify-center">
+            <canvas
+              id="character-3d-canvas"
+              class="w-full h-full block cursor-pointer"
+              title="Move cursor to track gaze • Click to interact"
+            ></canvas>
 
-          <!-- Layer 4: 3D Tilting Character Container -->
-          <div id="character-card-3d" class="character-card-3d w-[86%] h-[88%]">
-            <div class="character-frame w-full h-full">
-              <!-- Base Character Image with Gaze-Shift Layer -->
-              <img
-                id="character-img"
-                src="character.jpg"
-                alt="DEHSHAT 3D Interactive Character Portrait"
-                class="character-img-layer select-none"
-                draggable="false"
-              />
-              <!-- Mood Vignette & Rim Tint -->
-              <div class="character-vignette"></div>
-              <!-- Dynamic Lens Flare Overlay -->
-              <div id="character-lens-flare" class="character-lens-flare -top-12 -left-12"></div>
-              <!-- Subtle Scanlines -->
-              <div class="absolute inset-0 scanline-overlay opacity-40"></div>
+            <!-- Graceful WebGL Fallback Image (hidden when WebGL initializes) -->
+            <img
+              id="character-fallback-img"
+              src="character.jpg"
+              alt="DEHSHAT Character Portrait"
+              class="hidden w-[82%] h-[82%] object-cover rounded-3xl border border-white/15 shadow-2xl"
+            />
+          </div>
 
-              <!-- Bottom Overlay Info inside Portrait -->
-              <div class="absolute inset-x-4 bottom-4 flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-black/55 backdrop-blur-md border border-white/10">
-                <div class="flex items-center gap-2.5">
-                  <span class="w-2 h-2 rounded-full bg-accent pulse-dot"></span>
-                  <span class="font-mono-tech text-[11px] uppercase tracking-wider text-slate-200">GAZE_TRACK // LIVE</span>
-                </div>
-                <span id="character-mood-badge" class="font-mono-tech text-[11px] text-accent uppercase tracking-widest">NEXUS.AI</span>
-              </div>
+          <!-- Floating 3D HUD Chip (Top Right: Head Yaw/Pitch) -->
+          <div class="hidden sm:flex absolute top-4 right-2 z-30 glass-panel rounded-xl px-3.5 py-2 items-center gap-2.5 border-accent pointer-events-none">
+            <i data-lucide="scan-eye" class="w-4 h-4 text-accent"></i>
+            <div class="leading-tight">
+              <div class="font-mono-tech text-[9px] text-slate-400 uppercase tracking-widest">3D Head / Eye Rig</div>
+              <div id="hud-tilt-readout" class="font-mono-tech text-xs text-white">0.0° / 0.0°</div>
             </div>
+          </div>
 
-            <!-- Floating 3D HUD Chip (Top Right) -->
-            <div class="character-hud-chip hidden sm:flex absolute -top-4 -right-6 glass-panel rounded-xl px-3.5 py-2 items-center gap-2.5 border-accent">
-              <i data-lucide="radar" class="w-4 h-4 text-accent"></i>
-              <div class="leading-tight">
-                <div class="font-mono-tech text-[9px] text-slate-400 uppercase tracking-widest">Parallax Engine</div>
-                <div id="hud-tilt-readout" class="font-mono-tech text-xs text-white">0.0° / 0.0°</div>
-              </div>
+          <!-- Floating 3D HUD Chip (Bottom Left: Active Theme) -->
+          <div class="hidden sm:flex absolute bottom-6 left-2 z-30 glass-panel rounded-xl px-3.5 py-2 items-center gap-2.5 pointer-events-none">
+            <div class="w-2.5 h-2.5 rounded-full bg-accent pulse-dot"></div>
+            <div class="leading-tight">
+              <div class="font-mono-tech text-[9px] text-slate-400 uppercase tracking-widest">Studio Rim Light</div>
+              <div id="hud-theme-name" class="font-mono-tech text-xs text-white">Cyan Neon</div>
             </div>
+          </div>
 
-            <!-- Floating 3D HUD Chip (Bottom Left) -->
-            <div class="character-hud-chip hidden sm:flex absolute -bottom-4 -left-6 glass-panel rounded-xl px-3.5 py-2 items-center gap-2.5">
-              <div class="w-2.5 h-2.5 rounded-full bg-accent"></div>
-              <div class="leading-tight">
-                <div class="font-mono-tech text-[9px] text-slate-400 uppercase tracking-widest">Active Theme</div>
-                <div id="hud-theme-name" class="font-mono-tech text-xs text-white">Cyan Neon</div>
-              </div>
-            </div>
+          <!-- Bottom Live Gaze Pill -->
+          <div class="absolute bottom-4 right-4 z-30 flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/60 backdrop-blur-md border border-white/10 pointer-events-none">
+            <span class="w-1.5 h-1.5 rounded-full bg-accent pulse-dot"></span>
+            <span id="character-mood-badge" class="font-mono-tech text-[10px] text-slate-200 uppercase tracking-widest">WEBGL // NEXUS.AI</span>
           </div>
         </div>
       </div>
@@ -212,12 +212,12 @@
         <div class="flex items-center justify-between px-2 pb-2 mb-2 border-b border-white/5">
           <span class="font-mono-tech text-[11px] uppercase tracking-[0.2em] text-slate-400 flex items-center gap-2">
             <i data-lucide="layers" class="w-3.5 h-3.5 text-accent"></i>
-            Hover or select a project to shift atmosphere
+            Hover or select a project to shift studio lighting &amp; mood
           </span>
           <span class="hidden sm:inline font-mono-tech text-[11px] text-slate-500">01 — 04 // FLAGSHIP DOCK</span>
         </div>
         <div id="project-dock" class="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
-          <!-- Populated dynamically by JS with Canvas thumbnails -->
+          <!-- Populated dynamically by JS -->
         </div>
       </div>
     </div>
@@ -450,7 +450,7 @@
           </div>
           <div class="p-3.5 rounded-2xl bg-white/5 border border-white/8">
             <div class="font-mono-tech text-[10px] text-slate-400 uppercase">Frontend</div>
-            <div class="text-sm font-semibold text-white mt-1">GSAP &amp; WebGL</div>
+            <div class="text-sm font-semibold text-white mt-1">Three.js &amp; GSAP</div>
           </div>
         </div>
       </div>
@@ -500,6 +500,7 @@
   </footer>
 
   <!-- App Scripts -->
+  <script type="module" src="js/character3d.js"></script>
   <script src="js/projects.js" defer></script>
   <script src="js/visualizers.js" defer></script>
   <script src="js/main.js" defer></script>
