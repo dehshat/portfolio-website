@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DEHSHAT // Interactive Developer Portfolio</title>
+  <meta name="description" content="Cinematic interactive developer portfolio showcasing AI systems, distributed cloud architecture, real-time vision analytics, and modular web kernels." />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#05060a',
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- GSAP & ScrollTrigger -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js" defer></script>
+
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="bg-obsidian text-slate-100 selection:bg-cyan-500/30 selection:text-white">
+
+  <!-- Ambient Background Layers -->
+  <div class="fixed inset-0 -z-20 bg-cinema-grid pointer-events-none"></div>
+  <div id="ambient-bg-wash" class="fixed inset-0 -z-10 ambient-bg-wash pointer-events-none"></div>
+
+  <!-- Top Floating Navigation -->
+  <header class="fixed top-0 inset-x-0 z-50 px-4 sm:px-8 pt-4">
+    <nav class="max-w-7xl mx-auto glass-panel rounded-2xl px-4 sm:px-6 py-3 flex items-center justify-between">
+      <!-- Brand Logo -->
+      <a href="#hero" class="flex items-center gap-3 group">
+        <div class="w-9 h-9 rounded-xl bg-white/5 border border-white/15 flex items-center justify-center relative overflow-hidden">
+          <div class="absolute inset-0 bg-accent opacity-20 group-hover:opacity-35 transition-opacity"></div>
+          <span class="font-display font-extrabold text-sm tracking-tight text-white relative">DS</span>
+        </div>
+        <div class="flex flex-col leading-none">
+          <span class="font-display font-extrabold tracking-[0.18em] text-sm text-white">DEHSHAT</span>
+          <span class="font-mono-tech text-[10px] text-slate-400 tracking-widest uppercase mt-0.5">Interactive Studio</span>
+        </div>
+      </a>
+
+      <!-- Desktop Links -->
+      <div class="hidden md:flex items-center gap-1.5">
+        <a href="#work" class="px-4 py-2 rounded-xl text-sm text-slate-300 hover:text-white hover:bg-white/5 transition-colors">The Work</a>
+        <a href="#lab" class="px-4 py-2 rounded-xl text-sm text-slate-300 hover:text-white hover:bg-white/5 transition-colors">Lab</a>
+        <a href="#about" class="px-4 py-2 rounded-xl text-sm text-slate-300 hover:text-white hover:bg-white/5 transition-colors">About</a>
+        <a href="#contact" class="px-4 py-2 rounded-xl text-sm text-slate-300 hover:text-white hover:bg-white/5 transition-colors">Contact</a>
+      </div>
+
+      <!-- Status + GitHub Action -->
+      <div class="flex items-center gap-3">
+        <div class="hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-full glow-pill text-xs font-mono-tech">
+          <span class="w-2 h-2 rounded-full bg-accent pulse-dot"></span>
+          <span id="nav-active-mood">NEXUS AI // CYAN</span>
+        </div>
+        <a href="https://github.com/dehshat/portfolio-website" target="_blank" rel="noopener noreferrer"
+           class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-medium text-white transition-all">
+          <i data-lucide="github" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">GitHub</span>
+        </a>
+        <button id="mobile-menu-btn" aria-label="Toggle Menu" class="md:hidden p-2 rounded-xl bg-white/5 border border-white/10 text-slate-200">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Mobile Nav Drawer -->
+    <div id="mobile-menu" class="hidden md:hidden max-w-7xl mx-auto mt-2 glass-panel rounded-2xl p-4 flex flex-col gap-2">
+      <a href="#work" class="mobile-nav-link px-4 py-2.5 rounded-xl text-sm text-slate-200 hover:bg-white/5">The Work</a>
+      <a href="#lab" class="mobile-nav-link px-4 py-2.5 rounded-xl text-sm text-slate-200 hover:bg-white/5">Lab</a>
+      <a href="#about" class="mobile-nav-link px-4 py-2.5 rounded-xl text-sm text-slate-200 hover:bg-white/5">About</a>
+      <a href="#contact" class="mobile-nav-link px-4 py-2.5 rounded-xl text-sm text-slate-200 hover:bg-white/5">Contact</a>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       HERO SECTION (ARC-INSPIRED CINEMATIC LAYOUT)
+       ========================================================= -->
+  <section id="hero" class="relative min-h-screen flex flex-col justify-between pt-28 pb-6 px-4 sm:px-8 overflow-hidden">
+    <div class="max-w-7xl w-full mx-auto flex-1 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-6 items-center my-auto py-4">
+
+      <!-- Left Column: Bold Editorial Typography & Telemetry -->
+      <div class="lg:col-span-6 flex flex-col justify-center z-10 hero-stagger">
+        <div class="inline-flex items-center gap-2.5 self-start px-3.5 py-1.5 rounded-full glow-pill text-xs font-mono-tech tracking-wider uppercase mb-6">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+          <span id="hero-active-tag">Featured Build // 01</span>
+        </div>
+
+        <h1 class="font-display font-extrabold text-5xl sm:text-6xl xl:text-[5.25rem] leading-[0.95] tracking-tight text-white">
+          Your turn.
+          <span class="block mt-3 text-transparent bg-clip-text bg-gradient-to-r from-white via-slate-200 to-slate-500 text-3xl sm:text-4xl xl:text-5xl font-semibold tracking-tight">
+            Scroll to explore <span class="text-accent inline-block animate-bounce">↓</span>
+          </span>
+        </h1>
+
+        <p id="hero-project-summary" class="mt-6 text-slate-300 text-base sm:text-lg max-w-xl leading-relaxed">
+          Currently spotlighting <strong class="text-white">Nexus AI</strong> — an intelligent autonomous agent architecture engineered for multi-step reasoning, tool orchestration, and sub-second execution.
+        </p>
+
+        <!-- Dynamic Stats & Quick Actions -->
+        <div class="mt-8 flex flex-wrap items-center gap-4">
+          <a href="#zoom-showcase" class="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl bg-accent text-slate-950 font-semibold text-sm shadow-lg hover:brightness-110 transition-all">
+            <span>Inspect Active Build</span>
+            <i data-lucide="arrow-down-right" class="w-4 h-4"></i>
+          </a>
+          <a href="#lab" class="inline-flex items-center gap-2.5 px-5 py-3.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/12 text-white font-medium text-sm transition-all">
+            <i data-lucide="cpu" class="w-4 h-4 text-accent"></i>
+            <span>Open Project Lab</span>
+          </a>
+        </div>
+
+        <!-- Live Engineering Telemetry Row -->
+        <div class="mt-10 grid grid-cols-3 gap-4 max-w-lg pt-6 border-t border-white/10">
+          <div>
+            <div class="font-mono-tech text-[11px] uppercase tracking-widest text-slate-400">Systems Shipped</div>
+            <div class="font-display font-bold text-2xl text-white mt-1">18<span class="text-accent">+</span></div>
+          </div>
+          <div>
+            <div class="font-mono-tech text-[11px] uppercase tracking-widest text-slate-400">Active Focus</div>
+            <div id="hero-stat-focus" class="font-display font-bold text-lg sm:text-xl text-white mt-1.5 truncate">Autonomous AI</div>
+          </div>
+          <div>
+            <div class="font-mono-tech text-[11px] uppercase tracking-widest text-slate-400">Cursor Vector</div>
+            <div id="cursor-telemetry" class="font-mono-tech text-sm text-accent mt-2">X: 0.00 Y: 0.00</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Layered 3D Interactive Character Portrait -->
+      <div class="lg:col-span-6 flex items-center justify-center relative z-10">
+        <div id="character-stage" class="character-stage relative w-full max-w-[440px] aspect-[4/4.6] flex items-center justify-center">
+
+          <!-- Layer 1: Opposing Circular Ambient Backglow -->
+          <div id="character-backglow" class="character-backglow"></div>
+
+          <!-- Layer 2: Subtle Orbital Tech Ring -->
+          <div id="character-orbital-ring" class="character-orbital-ring"></div>
+
+          <!-- Layer 3: Floating Digital Particles Canvas -->
+          <canvas id="hero-particles" class="absolute inset-[-12%] w-[124%] h-[124%] pointer-events-none z-20"></canvas>
+
+          <!-- Layer 4: 3D Tilting Character Container -->
+          <div id="character-card-3d" class="character-card-3d w-[86%] h-[88%]">
+            <div class="character-frame w-full h-full">
+              <!-- Base Character Image with Gaze-Shift Layer -->
+              <img
+                id="character-img"
+                src="character.jpg"
+                alt="DEHSHAT 3D Interactive Character Portrait"
+                class="character-img-layer select-none"
+                draggable="false"
+              />
+              <!-- Mood Vignette & Rim Tint -->
+              <div class="character-vignette"></div>
+              <!-- Dynamic Lens Flare Overlay -->
+              <div id="character-lens-flare" class="character-lens-flare -top-12 -left-12"></div>
+              <!-- Subtle Scanlines -->
+              <div class="absolute inset-0 scanline-overlay opacity-40"></div>
+
+              <!-- Bottom Overlay Info inside Portrait -->
+              <div class="absolute inset-x-4 bottom-4 flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-black/55 backdrop-blur-md border border-white/10">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-2 h-2 rounded-full bg-accent pulse-dot"></span>
+                  <span class="font-mono-tech text-[11px] uppercase tracking-wider text-slate-200">GAZE_TRACK // LIVE</span>
+                </div>
+                <span id="character-mood-badge" class="font-mono-tech text-[11px] text-accent uppercase tracking-widest">NEXUS.AI</span>
+              </div>
+            </div>
+
+            <!-- Floating 3D HUD Chip (Top Right) -->
+            <div class="character-hud-chip hidden sm:flex absolute -top-4 -right-6 glass-panel rounded-xl px-3.5 py-2 items-center gap-2.5 border-accent">
+              <i data-lucide="radar" class="w-4 h-4 text-accent"></i>
+              <div class="leading-tight">
+                <div class="font-mono-tech text-[9px] text-slate-400 uppercase tracking-widest">Parallax Engine</div>
+                <div id="hud-tilt-readout" class="font-mono-tech text-xs text-white">0.0° / 0.0°</div>
+              </div>
+            </div>
+
+            <!-- Floating 3D HUD Chip (Bottom Left) -->
+            <div class="character-hud-chip hidden sm:flex absolute -bottom-4 -left-6 glass-panel rounded-xl px-3.5 py-2 items-center gap-2.5">
+              <div class="w-2.5 h-2.5 rounded-full bg-accent"></div>
+              <div class="leading-tight">
+                <div class="font-mono-tech text-[9px] text-slate-400 uppercase tracking-widest">Active Theme</div>
+                <div id="hud-theme-name" class="font-mono-tech text-xs text-white">Cyan Neon</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Interactive Project Dock -->
+    <div class="max-w-7xl w-full mx-auto z-20 mt-4">
+      <div class="glass-panel rounded-2xl p-2.5 sm:p-3">
+        <div class="flex items-center justify-between px-2 pb-2 mb-2 border-b border-white/5">
+          <span class="font-mono-tech text-[11px] uppercase tracking-[0.2em] text-slate-400 flex items-center gap-2">
+            <i data-lucide="layers" class="w-3.5 h-3.5 text-accent"></i>
+            Hover or select a project to shift atmosphere
+          </span>
+          <span class="hidden sm:inline font-mono-tech text-[11px] text-slate-500">01 — 04 // FLAGSHIP DOCK</span>
+        </div>
+        <div id="project-dock" class="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+          <!-- Populated dynamically by JS with Canvas thumbnails -->
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SCROLL-DRIVEN ZOOM TRANSITION SECTION
+       ========================================================= -->
+  <section id="zoom-showcase" class="relative py-16 sm:py-24 px-4 sm:px-8">
+    <div class="max-w-7xl mx-auto">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+        <div>
+          <span class="font-mono-tech text-xs uppercase tracking-[0.22em] text-accent">01 // Immersive Preview</span>
+          <h2 class="font-display font-extrabold text-3xl sm:text-5xl text-white mt-2">
+            Scroll-Driven Stage
+          </h2>
+        </div>
+        <p class="text-slate-400 text-sm max-w-md">
+          As you scroll, the active project expands into a live interactive canvas stage. Switch builds anytime to test each real-time simulation.
+        </p>
+      </div>
+
+      <!-- Zoom Target Frame -->
+      <div id="zoom-trigger-wrap" class="relative">
+        <div id="zoom-stage-frame" class="zoom-stage-frame glass-panel rounded-3xl overflow-hidden border border-white/12 relative">
+          <!-- Top Window Chrome -->
+          <div class="flex items-center justify-between px-5 py-3.5 bg-black/50 border-b border-white/10">
+            <div class="flex items-center gap-2">
+              <span class="w-3 h-3 rounded-full bg-rose-500/80"></span>
+              <span class="w-3 h-3 rounded-full bg-amber-400/80"></span>
+              <span class="w-3 h-3 rounded-full bg-emerald-400/80"></span>
+              <span id="zoom-window-title" class="ml-3 font-mono-tech text-xs text-slate-300">nexus-ai://runtime.live</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="zoom-fps-badge" class="font-mono-tech text-[11px] px-2.5 py-1 rounded-md bg-white/5 text-accent">LIVE CANVAS // 60FPS</span>
+              <button id="zoom-inspect-btn" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-accent text-slate-950 hover:brightness-110 transition-all">
+                Deep Inspect ↓
+              </button>
+            </div>
+          </div>
+
+          <!-- Fullscreen Live Interactive Canvas -->
+          <div class="relative w-full h-[380px] sm:h-[500px] lg:h-[560px] bg-[#04060b]">
+            <canvas id="zoom-live-canvas" class="w-full h-full block"></canvas>
+            <div class="absolute inset-0 scanline-overlay opacity-50"></div>
+
+            <!-- Floating Project Overlay HUD -->
+            <div class="absolute bottom-5 left-5 right-5 flex flex-col md:flex-row md:items-end justify-between gap-4 pointer-events-none">
+              <div class="glass-panel rounded-2xl p-4 sm:p-5 max-w-lg pointer-events-auto">
+                <div class="flex items-center gap-2.5 mb-2">
+                  <span id="zoom-badge" class="font-mono-tech text-[10px] uppercase tracking-widest px-2.5 py-1 rounded-full glow-pill">AI AGENT</span>
+                  <span id="zoom-version" class="font-mono-tech text-[11px] text-slate-400">v2.4.0</span>
+                </div>
+                <h3 id="zoom-title" class="font-display font-bold text-2xl sm:text-3xl text-white">Nexus AI</h3>
+                <p id="zoom-desc" class="text-slate-300 text-sm mt-1.5 leading-relaxed">
+                  Intelligent Autonomous Agent with multi-tool reasoning graphs, deterministic memory checkpoints, and streaming execution.
+                </p>
+              </div>
+
+              <!-- Quick Switcher Pills inside Zoom Stage -->
+              <div id="zoom-quick-switcher" class="flex flex-wrap gap-2 pointer-events-auto">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SPOTLIGHT / INTERACTIVE PROJECT INSPECTOR
+       ========================================================= -->
+  <section id="work" class="relative py-20 sm:py-28 px-4 sm:px-8">
+    <div class="max-w-7xl mx-auto">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+        <div>
+          <span class="font-mono-tech text-xs uppercase tracking-[0.22em] text-accent">02 // Spotlight Inspector</span>
+          <h2 class="font-display font-extrabold text-3xl sm:text-5xl text-white mt-2">
+            Interactive Project Breakdown
+          </h2>
+        </div>
+
+        <!-- Carousel Prev/Next Controls -->
+        <div class="flex items-center gap-3">
+          <span id="inspector-counter" class="font-mono-tech text-sm text-slate-400 mr-2">01 / 04</span>
+          <button id="carousel-prev" aria-label="Previous Project" class="w-11 h-11 rounded-xl glass-panel flex items-center justify-center hover:border-accent text-white transition-all">
+            <i data-lucide="chevron-left" class="w-5 h-5"></i>
+          </button>
+          <button id="carousel-next" aria-label="Next Project" class="w-11 h-11 rounded-xl glass-panel flex items-center justify-center hover:border-accent text-white transition-all">
+            <i data-lucide="chevron-right" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="glass-panel rounded-3xl p-5 sm:p-8 border border-white/10">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+          <!-- Left: High-Tech UI Carousel Stage -->
+          <div class="lg:col-span-7 flex flex-col gap-4">
+            <div class="relative rounded-2xl overflow-hidden border border-white/12 bg-[#04060c] aspect-[16/10]">
+              <canvas id="inspector-canvas" class="w-full h-full block"></canvas>
+              <div class="absolute inset-0 scanline-overlay opacity-45"></div>
+
+              <!-- Slide HUD Bar -->
+              <div class="absolute top-4 left-4 right-4 flex items-center justify-between">
+                <div class="px-3 py-1.5 rounded-lg bg-black/60 backdrop-blur-md border border-white/10 font-mono-tech text-[11px] text-slate-200 flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-accent"></span>
+                  <span id="carousel-slide-label">MODULE 01 // RUNTIME VIEW</span>
+                </div>
+                <div class="flex gap-1.5" id="carousel-dots">
+                  <!-- Populated by JS -->
+                </div>
+              </div>
+            </div>
+
+            <!-- Action Links Bar -->
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+              <div id="inspector-metrics" class="flex flex-wrap gap-3">
+                <!-- Populated by JS -->
+              </div>
+              <div class="flex items-center gap-2.5">
+                <a id="inspector-demo-link" href="#zoom-showcase" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-accent text-slate-950 font-semibold text-xs hover:brightness-110 transition-all">
+                  <i data-lucide="play" class="w-3.5 h-3.5"></i>
+                  <span>Live Demo</span>
+                </a>
+                <a id="inspector-code-link" href="https://github.com/dehshat/portfolio-website" target="_blank" rel="noopener noreferrer"
+                   class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/8 hover:bg-white/14 border border-white/12 text-white font-medium text-xs transition-all">
+                  <i data-lucide="code-2" class="w-3.5 h-3.5"></i>
+                  <span>View Code</span>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Interactive Tabs (Tech Stack, Architecture, Live Demo, View Code) -->
+          <div class="lg:col-span-5 flex flex-col h-full">
+            <div class="flex items-center gap-2.5 mb-2">
+              <span id="inspector-category" class="font-mono-tech text-[11px] uppercase tracking-widest px-2.5 py-1 rounded-full glow-pill">AI</span>
+              <span id="inspector-tagline" class="font-mono-tech text-xs text-slate-400">Intelligent Autonomous Agent</span>
+            </div>
+            <h3 id="inspector-title" class="font-display font-bold text-3xl text-white">Nexus AI</h3>
+            <p id="inspector-summary" class="text-slate-300 text-sm mt-2.5 leading-relaxed">
+              Autonomous agent runtime designed to decompose complex engineering workflows into verified execution graphs.
+            </p>
+
+            <!-- 4 Interactive Tabs -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-2 mt-6" role="tablist">
+              <button class="inspector-tab is-active px-3.5 py-2.5 rounded-xl border border-white/10 text-xs font-mono-tech text-slate-300 flex items-center justify-center gap-2" data-tab="stack">
+                <i data-lucide="cpu" class="w-3.5 h-3.5"></i> Tech Stack
+              </button>
+              <button class="inspector-tab px-3.5 py-2.5 rounded-xl border border-white/10 text-xs font-mono-tech text-slate-300 flex items-center justify-center gap-2" data-tab="architecture">
+                <i data-lucide="network" class="w-3.5 h-3.5"></i> Architecture
+              </button>
+              <button class="inspector-tab px-3.5 py-2.5 rounded-xl border border-white/10 text-xs font-mono-tech text-slate-300 flex items-center justify-center gap-2" data-tab="demo">
+                <i data-lucide="terminal" class="w-3.5 h-3.5"></i> Live Demo
+              </button>
+              <button class="inspector-tab px-3.5 py-2.5 rounded-xl border border-white/10 text-xs font-mono-tech text-slate-300 flex items-center justify-center gap-2" data-tab="code">
+                <i data-lucide="braces" class="w-3.5 h-3.5"></i> View Code
+              </button>
+            </div>
+
+            <!-- Dynamic Tab Panel -->
+            <div id="inspector-tab-content" class="mt-5 p-4 sm:p-5 rounded-2xl bg-black/45 border border-white/10 min-h-[210px] text-sm text-slate-300">
+              <!-- Populated dynamically by JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       FILTERABLE PROJECT GRID (THE LAB)
+       ========================================================= -->
+  <section id="lab" class="relative py-20 sm:py-28 px-4 sm:px-8">
+    <div class="max-w-7xl mx-auto">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+        <div>
+          <span class="font-mono-tech text-xs uppercase tracking-[0.22em] text-accent">03 // Project Archive</span>
+          <h2 class="font-display font-extrabold text-3xl sm:text-5xl text-white mt-2">
+            The Lab &amp; Systems Grid
+          </h2>
+        </div>
+
+        <!-- Category Filters -->
+        <div id="project-filters" class="flex flex-wrap gap-2">
+          <button class="filter-btn is-active px-4 py-2 rounded-xl border border-white/12 text-xs font-mono-tech text-slate-300" data-filter="All">All</button>
+          <button class="filter-btn px-4 py-2 rounded-xl border border-white/12 text-xs font-mono-tech text-slate-300" data-filter="AI">AI</button>
+          <button class="filter-btn px-4 py-2 rounded-xl border border-white/12 text-xs font-mono-tech text-slate-300" data-filter="Full-Stack">Full-Stack</button>
+          <button class="filter-btn px-4 py-2 rounded-xl border border-white/12 text-xs font-mono-tech text-slate-300" data-filter="Web3">Web3</button>
+          <button class="filter-btn px-4 py-2 rounded-xl border border-white/12 text-xs font-mono-tech text-slate-300" data-filter="Systems">Systems</button>
+        </div>
+      </div>
+
+      <!-- Dark Glassmorphic Cards Grid -->
+      <div id="project-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Populated dynamically by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       ABOUT & CONTACT SECTION
+       ========================================================= -->
+  <section id="about" class="relative py-20 px-4 sm:px-8">
+    <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <!-- About Card -->
+      <div class="lg:col-span-7 glass-panel rounded-3xl p-7 sm:p-10">
+        <span class="font-mono-tech text-xs uppercase tracking-[0.22em] text-accent">04 // About DEHSHAT</span>
+        <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-white mt-3">
+          Engineering interfaces where systems feel alive.
+        </h2>
+        <p class="text-slate-300 mt-4 leading-relaxed">
+          I build high-performance software across autonomous AI agents, distributed infrastructure, real-time computer vision, and interactive browser runtimes. Every system here pairs deep backend reliability with tactile, physics-driven frontend craft.
+        </p>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-8">
+          <div class="p-3.5 rounded-2xl bg-white/5 border border-white/8">
+            <div class="font-mono-tech text-[10px] text-slate-400 uppercase">AI / ML</div>
+            <div class="text-sm font-semibold text-white mt-1">Agents &amp; Vision</div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-white/5 border border-white/8">
+            <div class="font-mono-tech text-[10px] text-slate-400 uppercase">Systems</div>
+            <div class="text-sm font-semibold text-white mt-1">Rust &amp; WASM</div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-white/5 border border-white/8">
+            <div class="font-mono-tech text-[10px] text-slate-400 uppercase">Cloud</div>
+            <div class="text-sm font-semibold text-white mt-1">Distributed Mesh</div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-white/5 border border-white/8">
+            <div class="font-mono-tech text-[10px] text-slate-400 uppercase">Frontend</div>
+            <div class="text-sm font-semibold text-white mt-1">GSAP &amp; WebGL</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Contact Card -->
+      <div id="contact" class="lg:col-span-5 glass-panel rounded-3xl p-7 sm:p-10 flex flex-col justify-between border-accent">
+        <div>
+          <span class="font-mono-tech text-xs uppercase tracking-[0.22em] text-accent">05 // Contact</span>
+          <h3 class="font-display font-extrabold text-3xl text-white mt-3">Let's build something unforgettable.</h3>
+          <p class="text-slate-400 text-sm mt-3 leading-relaxed">
+            Open to ambitious engineering collaborations, AI product architecture, and creative frontend consulting.
+          </p>
+        </div>
+
+        <div class="mt-8 space-y-3">
+          <a href="https://github.com/dehshat" target="_blank" rel="noopener noreferrer"
+             class="w-full flex items-center justify-between px-5 py-3.5 rounded-xl bg-white/6 hover:bg-white/12 border border-white/10 transition-all">
+            <span class="flex items-center gap-3 text-sm font-medium text-white">
+              <i data-lucide="github" class="w-4 h-4 text-accent"></i>
+              github.com/dehshat
+            </span>
+            <i data-lucide="arrow-up-right" class="w-4 h-4 text-slate-400"></i>
+          </a>
+
+          <button id="copy-email-btn"
+             class="w-full flex items-center justify-between px-5 py-3.5 rounded-xl bg-accent text-slate-950 font-semibold text-sm hover:brightness-110 transition-all">
+            <span class="flex items-center gap-3">
+              <i data-lucide="mail" class="w-4 h-4"></i>
+              <span id="copy-email-label">Copy Contact Email</span>
+            </span>
+            <i data-lucide="copy" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="border-t border-white/8 py-8 px-4 sm:px-8 mt-8">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 font-mono-tech">
+      <div>© 2026 DEHSHAT // ALL SYSTEMS OPERATIONAL</div>
+      <div class="flex items-center gap-5">
+        <a href="#hero" class="hover:text-white transition-colors">Back to Top ↑</a>
+        <a href="https://github.com/dehshat/portfolio-website" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">Source Repo</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- App Scripts -->
+  <script src="js/projects.js" defer></script>
+  <script src="js/visualizers.js" defer></script>
+  <script src="js/main.js" defer></script>
+</body>
+</html>
